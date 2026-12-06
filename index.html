@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f8fc;color:#202332}
+.app{display:flex;min-height:100vh}
+aside{width:230px;background:white;border-right:1px solid #e8eaf0;padding:24px 15px}
+.logo{font-size:25px;font-weight:800;margin-bottom:35px}
+.logo span{color:#6259ee}
+.nav{width:100%;padding:13px;border:0;background:white;text-align:left;border-radius:10px;font-size:15px;margin-bottom:7px;cursor:pointer;color:#555}
+.nav.active,.nav:hover{background:#eeedff;color:#6259ee}
+main{flex:1;padding:30px;max-width:1300px;margin:auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.coins{background:white;border:1px solid #e5e6ef;padding:11px 16px;border-radius:12px}
+h1{font-size:30px;margin:0 0 8px}
+.sub{color:#85899a;margin-bottom:27px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tab{padding:11px 18px;border:1px solid #e5e6ef;background:white;border-radius:10px;cursor:pointer}
+.tab.active{background:#6259ee;color:white;border-color:#6259ee}
+.panel{background:white;border:1px solid #e9eaf0;border-radius:17px;padding:24px;max-width:850px}
+label{display:block;font-weight:600;margin:18px 0 9px}
+textarea,select,input{width:100%;padding:14px;border:1px solid #e1e3ec;border-radius:10px;font:inherit;background:white}
+textarea{height:120px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.generate{margin-top:22px;background:#6259ee;color:white;border:0;padding:15px 25px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;width:100%}
+.generate:disabled{opacity:.6}
+.result{margin-top:22px;padding:18px;border-radius:12px;background:#f4f4ff;display:none}
+.card{background:white;border:1px solid #e9eaf0;border-radius:14px;padding:20px;margin-top:15px}
+.hidden{display:none}
+.small{font-size:13px;color:#85899a}
+.mobile{display:none}
+@media(max-width:700px){
+.app{display:block}
+aside{width:100%;padding:12px;display:flex;align-items:center;gap:10px;overflow-x:auto;border-right:0;border-bottom:1px solid #eee}
+.logo{font-size:20px;margin:0;white-space:nowrap}
+.nav{width:auto;white-space:nowrap;margin:0;padding:10px}
+main{padding:19px}
+.top{margin-bottom:25px}
+h1{font-size:25px}
+.panel{padding:17px}
+.grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="logo">AI <span>Studio</span></div>
+<button class="nav active" onclick="showPage('create',this)">✨ Создать</button>
+<button class="nav" onclick="showPage('gallery',this)">🖼 Галерея</button>
+<button class="nav" onclick="showPage('history',this)">🕘 История</button>
+<button class="nav" onclick="showPage('account',this)">👤 Аккаунт</button>
+</aside>
+<main>
+<div class="top">
+<div><b>AI Creative Workspace</b><div class="small">Твоя творческая студия</div></div>
+<div class="coins">🪙 <b id="coins">100</b> коинов</div>
+</div>
+
+<section id="create">
+<h1>Что создадим сегодня?</h1>
+<p class="sub">Превращай свои идеи в изображения и видео.</p>
+<div class="tabs">
+<button class="tab active" onclick="setMode('image',this)">🖼 Изображение</button>
+<button class="tab" onclick="setMode('video',this)">🎬 Видео</button>
+<button class="tab" onclick="setMode('animate',this)">🎞 Фото → Видео</button>
+</div>
+<div class="panel">
+<h3 id="modeTitle">Генерация изображения</h3>
+<label>Опиши свою идею</label>
+<textarea id="prompt" placeholder="Например: кинематографичный футуристический город ночью, реалистичный свет..."></textarea>
+<div class="grid">
+<div>
+<label>Модель</label>
+<select id="model">
+<option>Автоматический выбор</option>
+<option>Высокое качество</option>
+<option>Быстрая генерация</option>
+</select>
+</div>
+<div>
+<label>Формат</label>
+<select id="ratio">
+<option>16:9</option>
+<option>1:1</option>
+<option>9:16</option>
+</select>
+</div>
+</div>
+<div id="uploadBox" class="hidden">
+<label>Исходное изображение</label>
+<input type="file" id="imageFile" accept="image/*">
+</div>
+<button class="generate" id="generate" onclick="generate()">Создать</button>
+<div class="result" id="result"></div>
+<p class="small">Первая версия: демонстрационный режим. Для настоящей генерации подключим AI API.</p>
+</div>
+</section>
+
+<section id="gallery" class="hidden">
+<h1>Моя галерея</h1>
+<p class="sub">Твои сохранённые результаты.</p>
+<div id="galleryList"></div>
+</section>
+
+<section id="history" class="hidden">
+<h1>История</h1>
+<p class="sub">Последние действия в AI Studio.</p>
+<div id="historyList"></div>
+</section>
+
+<section id="account" class="hidden">
+<h1>Мой аккаунт</h1>
+<div class="card">
+<h3>AI Studio Free</h3>
+<p>Демо-баланс: <b>100 коинов</b></p>
+<p class="small">Баланс пока локальный, не является реальными деньгами.</p>
+</div>
+</section>
+</main>
+</div>
+<script>
+let mode='image';
+let balance=100;
+let history=[];
+let gallery=[];
+
+function setMode(m,el){
+mode=m;
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+document.getElementById('modeTitle').textContent=
+m==='image'?'Генерация изображения':
+m==='video'?'Генерация видео':'Оживление изображения';
+document.getElementById('uploadBox').classList.toggle('hidden',m!=='animate');
+document.getElementById('generate').textContent=
+m==='image'?'Создать изображение':m==='video'?'Создать видео':'Оживить фото';
+}
+
+function showPage(page,el){
+['create','gallery','history','account'].forEach(x=>
+document.getElementById(x).classList.toggle('hidden',x!==page));
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+el.classList.add('active');
+if(page==='gallery')renderGallery();
+if(page==='history')renderHistory();
+}
+
+function generate(){
+let prompt=document.getElementById('prompt').value.trim();
+if(!prompt){alert('Сначала напиши описание!');return;}
+let cost=mode==='image'?10:30;
+if(balance<cost){alert('Недостаточно коинов');return;}
+if(mode==='animate'&&!document.getElementById('imageFile').files.length){
+alert('Выбери исходное изображение');return;
+}
+balance-=cost;
+document.getElementById('coins').textContent=balance;
+let item={mode,prompt,date:new Date().toLocaleString()};
+history.unshift(item);
+let result=document.getElementById('result');
+result.style.display='block';
+result.innerHTML='<b>Запрос принят в демо-режиме</b><p>'+escapeHTML(prompt)+'</p><p class="small">Это не готовая генерация. Следующий этап — подключение настоящей модели.</p>';
+}
+
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderGallery(){
+document.getElementById('galleryList').innerHTML=
+gallery.length?gallery.map(x=>'<div class="card">'+escapeHTML(x)+'</div>').join(''):
+'<div class="card">Пока здесь пусто. Подключим генерацию и сохранение результатов.</div>';
+}
+function renderHistory(){
+document.getElementById('historyList').innerHTML=
+history.length?history.map(x=>'<div class="card"><b>'+x.mode+'</b><p>'+escapeHTML(x.prompt)+'</p><span class="small">'+x.date+'</span></div>').join(''):
+'<div class="card">История пока пуста.</div>';
+}
+</script>
+</body>
+</html>
